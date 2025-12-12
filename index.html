@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Technical Project Management | DTthon Storyboard</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: #f8f9fa;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Sidebar - Journey Board */
+    #sidebar {
+      width: 360px;
+      background: #f1f3f5;
+      border-right: 1px solid #dee2e6;
+      transition: width 0.4s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    #sidebar.collapsed { width: 70px; }
+    #sidebar.collapsed .task-name { display: none; }
+    #sidebar.collapsed #toggle { writing-mode: vertical-rl; transform: rotate(180deg); }
+
+    #toggle {
+      background: #0d6efd;
+      color: white;
+      border: none;
+      padding: 18px;
+      font-size: 16px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .task {
+      padding: 20px 24px;
+      border-bottom: 1px solid #dee2e6;
+      cursor: pointer;
+      background: #ffffff;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .task:hover { background: #e9ecef; }
+    .task.active {
+      background: white;
+      border-left: 5px solid #0d6efd;
+      font-weight: 600;
+    }
+
+    /* Main Content */
+    #main {
+      flex: 1;
+      padding: 40px;
+      overflow-y: auto;
+      background: white;
+    }
+
+    /* Asset Card - Exact PDF Style */
+    .asset {
+      background: white;
+      border: 1px solid #dee2e6;
+      border-radius: 10px;
+      margin-bottom: 30px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+    .asset-header {
+      background: #0d6efd;
+      color: white;
+      padding: 18px 24px;
+      font-size: 18px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .arrow {
+      font-size: 24px;
+      transition: transform 0.3s;
+    }
+    .arrow.down { transform: rotate(90deg); }
+
+    .asset-body {
+      padding: 24px;
+      display: none;
+      line-height: 1.7;
+    }
+    .asset-body.open { display: block; }
+
+    .desc {
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    iframe {
+      width: 100%;
+      height: 450px;
+      border: none;
+      border-radius: 8px;
+    }
+    .read-link {
+      color: #0d6efd;
+      font-size: 17px;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    textarea {
+      width: 100%;
+      height: 280px;
+      padding: 16px;
+      border: 1px solid #ced4da;
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: inherit;
+      margin-top: 12px;
+      resize: vertical;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Journey Board Sidebar -->
+  <div id="sidebar">
+    <button id="toggle">Collapse Journey Board</button>
+    <div id="tasks"></div>
+  </div>
+
+  <!-- Main Content Area -->
+  <div id="main">
+    <div id="content"></div>
+  </div>
+
+<script>
+// Exact JSON from your PDF (Task 2)
+const data = {
+  "title": "Technical Project Management",
+  "tasks": [{
+    "task_title": "Explore the world of management",
+    "assets": [
+      {
+        "asset_title": "Technical Project Management",
+        "asset_description": "Story of Alignment<br>Scope of Agility<br>Specific Accountable<br>Staggering Approach",
+        "asset_content": "https://www.youtube.com/embed/TiMRwri1xJ8",
+        "asset_type": "display_asset",
+        "asset_content_type": "video"
+      },
+      {
+        "asset_title": "Threadbuild",
+        "asset_description": "Watch the video and thread build, and jot out key threads while watching that video.",
+        "asset_content": "",
+        "asset_type": "input_asset",
+        "asset_content_type": "threadbuilder"
+      },
+      {
+        "asset_title": "Structure your pointers",
+        "asset_description": "Write a 400-500 word article, from your thread. Publish your understanding, and showcase your learning to the entire world.",
+        "asset_content": "",
+        "asset_type": "input_asset",
+        "asset_content_type": "article"
+      },
+      {
+        "asset_title": "4SA Method",
+        "asset_description": "To explore more read more",
+        "asset_content": "https://dtthon.deepthought.education/sharer?id=01aa3cff-db8e-8d9d-afc0-1671715937878",
+        "asset_type": "display_asset",
+        "asset_content_type": "article"
+      }
+    ]
+  }]
+};
+
+// Render Sidebar Tasks
+const tasksDiv = document.getElementById('tasks');
+data.tasks.forEach((task, i) => {
+  const div = document.createElement('div');
+  div.className = 'task active';
+  div.innerHTML = `<span class="task-name">${task.task_title}</span>`;
+  div.onclick = () => loadTask(i);
+  tasksDiv.appendChild(div);
+});
+
+// Load Assets
+function loadTask() {
+  const container = document.getElementById('content');
+  container.innerHTML = '';
+
+  data.tasks[0].assets.forEach(asset => {
+    const card = document.createElement('div');
+    card.className = 'asset';
+
+    card.innerHTML = `
+      <div class="asset-header">
+        ${asset.asset_title}
+        <span class="arrow">></span>
+      </div>
+      <div class="asset-body">
+        <div class="desc">${asset.asset_description}</div>
+        <div class="content">
+          ${asset.asset_content_type === 'video' ? `<iframe src="${asset.asset_content}" allowfullscreen></iframe>` : ''}
+          ${asset.asset_content_type === 'article' && asset.asset_content ? `<a href="${asset.asset_content}" target="_blank" class="read-link">Read Article →</a>` : ''}
+          ${asset.asset_type === 'input_asset' ? `<textarea placeholder="Start typing here..."></textarea>` : ''}
+        </div>
+      </div>
+    `;
+
+    // Toggle on click
+    card.querySelector('.asset-header').onclick = () => {
+      card.querySelector('.asset-body').classList.toggle('open');
+      card.querySelector('.arrow').classList.toggle('down');
+    };
+
+    container.appendChild(card);
+  });
+}
+
+// Collapse/Expand Sidebar
+document.getElementById('toggle').onclick = () => {
+  document.getElementById('sidebar').classList.toggle('collapsed');
+};
+
+// Initialize
+loadTask();
+  </script>
+</body>
+</html>
